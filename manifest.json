@@ -1,0 +1,9 @@
+{
+  "name": "AI 5G Project",
+  "short_name": "AI5G",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": []
+}

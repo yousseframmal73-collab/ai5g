@@ -1,0 +1,1353 @@
+Codice da cloude
+
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+manifest.json
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+<title>TIM · Agente AI 5G · Project Work EGI 2025/26</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@300;400;500;700&display=swap');
+
+:root{
+–bg:#030508; –panel:#070a12;
+–border:rgba(255,255,255,0.06);
+–red:#ff3355; –yellow:#ffb700;
+–green:#00e5a0; –blue:#00aaff;
+–gold:#c9a84c;
+–mono:‘JetBrains Mono’,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:‘Inter’,sans-serif;color:#fff;}
+
+/* ── STAGE & SCENE ── */
+#stage{position:fixed;inset:0;z-index:10;}
+.scene{
+position:absolute;inset:0;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+transform:translateX(100%);
+transition:transform 0.65s cubic-bezier(0.77,0,0.175,1),opacity 0.65s ease;
+opacity:0;pointer-events:none;will-change:transform,opacity;
+}
+.scene.active{transform:translateX(0);opacity:1;pointer-events:all;}
+.scene.prev{transform:translateX(-100%);opacity:0;}
+
+/* ── NAVIGATION ── */
+#nav{
+position:fixed;bottom:0;left:0;right:0;z-index:200;
+display:flex;align-items:center;justify-content:center;
+gap:8px;padding:16px 24px;
+background:linear-gradient(0deg,rgba(0,0,0,0.9) 0%,transparent 100%);
+}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.18);cursor:pointer;transition:all 0.3s;border:none;}
+.nav-dot.active{background:#fff;transform:scale(1.4);box-shadow:0 0 10px #fff;}
+#btnNext{
+position:fixed;bottom:18px;right:22px;z-index:201;
+padding:10px 22px;background:rgba(255,255,255,0.07);
+border:1px solid rgba(255,255,255,0.13);border-radius:30px;
+font-family:‘Inter’,sans-serif;font-size:12px;font-weight:600;
+letter-spacing:1px;color:rgba(255,255,255,0.65);cursor:pointer;transition:all 0.22s;
+}
+#btnNext:hover{background:rgba(255,255,255,0.13);color:#fff;}
+#btnPrev{
+position:fixed;bottom:18px;left:22px;z-index:201;
+padding:10px 18px;background:rgba(255,255,255,0.04);
+border:1px solid rgba(255,255,255,0.07);border-radius:30px;
+font-family:‘Inter’,sans-serif;font-size:12px;
+color:rgba(255,255,255,0.28);cursor:pointer;transition:all 0.22s;
+}
+
+/* ── BG 3D ── */
+#bg3d{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s;}
+#bg3d.show{opacity:0.8;}
+
+/* ── S0 INTRO ── */
+.intro-content{z-index:15;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at center,rgba(0,0,0,0.4) 0%,transparent 70%);padding:40px;border-radius:20px;}
+.intro-eyebrow{font-size:11px;font-weight:600;letter-spacing:4px;color:rgba(0,255,170,0.8);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:fadeUp 0.8s 0.3s forwards;}
+.intro-title{font-size:clamp(40px,8vw,86px);font-weight:900;line-height:1;text-align:center;letter-spacing:-2px;opacity:0;animation:fadeUp 0.9s 0.6s forwards;text-shadow:0 10px 30px rgba(0,0,0,0.8);}
+.intro-title em{font-style:normal;background:linear-gradient(135deg,#0066ff,#00aaff,#00ffaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.intro-sub{margin-top:22px;font-size:clamp(13px,1.8vw,17px);font-weight:300;color:rgba(255,255,255,0.7);text-align:center;line-height:1.65;opacity:0;animation:fadeUp 0.8s 1s forwards;}
+.intro-cta{margin-top:44px;padding:15px 40px;background:linear-gradient(135deg,rgba(0,102,255,0.2),rgba(0,255,170,0.2));border:1px solid rgba(0,255,170,0.4);border-radius:40px;font-size:13px;font-weight:700;letter-spacing:2px;color:#fff;cursor:pointer;transition:all 0.3s;opacity:0;animation:fadeUp 0.8s 1.4s forwards;box-shadow:0 0 20px rgba(0,255,170,0.2);text-transform:uppercase;}
+.intro-cta:hover{background:linear-gradient(135deg,rgba(0,102,255,0.4),rgba(0,255,170,0.4));box-shadow:0 0 30px rgba(0,255,170,0.5);transform:translateY(-2px);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@media(prefers-reduced-motion:reduce){
+.scene{transition:opacity 0.3s ease;transform:none!important;}
+.scene.active,.scene.prev{transform:none!important;}
+*{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.1ms!important;}
+}
+
+/* ── SCENE TYPOGRAPHY ── */
+.scene-tag{font-size:10px;font-weight:700;letter-spacing:5px;color:rgba(255,60,60,0.5);text-transform:uppercase;margin-bottom:14px;}
+.scene-title{font-size:clamp(26px,5vw,56px);font-weight:800;text-align:center;line-height:1.1;letter-spacing:-1px;margin-bottom:12px;}
+.scene-desc{font-size:clamp(12px,1.5vw,15px);font-weight:300;color:rgba(255,255,255,0.4);text-align:center;line-height:1.7;max-width:720px;}
+
+/* ── S1 FOLLA ── */
+#s1{background:radial-gradient(ellipse at 50% 30%,#1a0000 0%,#000 80%);}
+.s1-body{display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,60px);margin-top:24px;flex-wrap:wrap;}
+.crowd-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;}
+.person{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transform:translateY(8px);animation:personIn 0.35s forwards;}
+@keyframes personIn{to{opacity:1;transform:translateY(0);}}
+.person-icon{font-size:clamp(16px,2.5vw,22px);}
+.sig{display:flex;gap:1.5px;align-items:flex-end;height:9px;}
+.sb{width:3px;border-radius:1px;transition:background 0.6s,height 0.6s;}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.phone-label{font-size:10px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;}
+.iphone{width:clamp(90px,14vw,120px);background:linear-gradient(180deg,#1a1a1a,#0d0d0d);border-radius:clamp(14px,2vw,20px);border:1.5px solid rgba(255,255,255,0.1);padding:clamp(8px,1.5vw,14px) clamp(7px,1.2vw,12px);box-shadow:0 24px 60px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:clamp(5px,1vw,8px);}
+.ph-notch{width:40%;height:5px;background:#000;border-radius:3px;margin:0 auto 4px;}
+.ph-status{display:flex;justify-content:space-between;align-items:center;padding:0 2px;margin-bottom:4px;}
+.ph-time{font-size:8px;font-weight:700;color:rgba(255,255,255,0.6);}
+.ph-sig-wrap{display:flex;gap:1.5px;align-items:flex-end;height:8px;}
+.ph-sb{width:2.5px;border-radius:1px;transition:background 0.5s;}
+.ph-app{background:#111;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:5px;}
+.ph-app-header{font-size:7px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:1px;}
+.ph-content{display:flex;flex-direction:column;gap:4px;}
+.ph-line{height:5px;border-radius:2px;background:rgba(255,255,255,0.06);}
+.ph-line.loading-anim{position:relative;overflow:hidden;}
+.ph-line.loading-anim::after{content:’’;position:absolute;left:-100%;top:0;bottom:0;width:50%;background:linear-gradient(90deg,transparent,rgba(255,80,80,0.3),transparent);animation:slow-load 2.5s ease-in-out infinite;}
+@keyframes slow-load{to{left:150%;}}
+.ph-spinner-wrap{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0;}
+.ph-spinner{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,80,80,0.15);border-top:1.5px solid #ff4444;animation:spin 1.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ph-spinner-txt{font-size:7px;color:rgba(255,80,80,0.6);font-weight:600;letter-spacing:1px;}
+.ph-bar-row{display:flex;align-items:center;gap:4px;}
+.ph-bar-bg{flex:1;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.ph-bar-fill{height:100%;border-radius:2px;transition:width 0.8s ease,background 0.8s ease;}
+.ph-pct{font-size:7px;font-weight:700;min-width:18px;text-align:right;transition:color 0.5s;}
+
+/* ── S2 STATS ── */
+#s2{background:radial-gradient(ellipse at 50% 50%,#0a0a0a 0%,#000 80%);}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:680px;width:90%;margin:30px auto;}
+.stat-card{background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.065);border-radius:16px;padding:22px 14px;text-align:center;opacity:0;transform:translateY(18px);transition:all 0.5s;}
+.stat-card.show{opacity:1;transform:translateY(0);}
+.stat-num{font-size:clamp(26px,4.5vw,42px);font-weight:800;line-height:1;margin-bottom:8px;}
+.stat-num.red{color:#ff4444;text-shadow:0 0 20px rgba(255,68,68,0.25);}
+.stat-num.orange{color:#ff8800;}
+.stat-num.yellow{color:#ffcc00;}
+.stat-label{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;line-height:1.5;}
+
+/* ── S3 ARCHITETTURA ── */
+#s3{background:#000;flex-direction:row;gap:0;align-items:stretch;}
+.s3-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px clamp(18px,4vw,56px);border-right:1px solid rgba(255,255,255,0.04);}
+.s3-right{width:clamp(180px,35vw,380px);display:flex;flex-direction:column;justify-content:center;padding:28px 18px;gap:9px;}
+.step{display:flex;align-items:flex-start;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.04);opacity:0;transform:translateX(-18px);transition:all 0.5s;}
+.step:last-child{border-bottom:none;}
+.step.show{opacity:1;transform:translateX(0);}
+.step-num{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:rgba(0,200,120,0.08);border:1px solid rgba(0,200,120,0.28);color:#00cc88;margin-top:2px;}
+.step-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.step-desc{font-size:11px;color:rgba(255,255,255,0.35);line-height:1.6;}
+.step-math{font-family:var(–mono);color:#ffb700;font-size:10px;margin-top:4px;display:inline-block;padding:3px 6px;background:rgba(255,183,0,0.1);border-radius:4px;}
+.model-badge{display:flex;align-items:center;gap:10px;padding:9px 13px;background:rgba(0,255,170,0.03);border:1px solid rgba(0,255,170,0.1);border-radius:9px;opacity:0;transform:translateY(9px);transition:all 0.5s;}
+.model-badge.show{opacity:1;transform:translateY(0);}
+.mb-icon{font-size:16px;}
+.mb-name{font-size:10px;font-weight:700;color:#00ffaa;}
+.mb-desc{font-size:8px;color:rgba(255,255,255,0.28);margin-top:1px;}
+.mini-map{position:relative;width:100%;height:clamp(120px,20vh,200px);}
+#miniCanvas{width:100%;height:100%;display:block;}
+
+/* ── LEVE GERARCHIA (scena 4) ── */
+.leve-panel{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px 12px;margin-top:8px;opacity:0;transition:opacity 0.4s;}
+.leve-panel.show{opacity:1;}
+.leve-item{font-size:7.5px;font-family:var(–mono);padding:4px 8px;border-radius:3px;margin-bottom:2px;color:rgba(255,255,255,0.2);border:1px solid transparent;transition:all 0.3s;letter-spacing:1px;}
+.leve-item.lev-scan{color:var(–yellow);border-color:rgba(255,183,0,0.3);background:rgba(255,183,0,0.06);}
+.leve-item.lev-ok{color:var(–green);border-color:rgba(0,229,160,0.3);background:rgba(0,229,160,0.08);font-weight:700;}
+.leve-item.lev-skip{color:rgba(255,255,255,0.15);text-decoration:line-through;}
+#s4{background:radial-gradient(ellipse at 50% 40%,#000d1a 0%,#000 80%);}
+.dec-container{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center;gap:0;width:94%;max-width:1000px;margin-top:20px;}
+.dec-col{display:flex;flex-direction:column;gap:10px;}
+.dec-arrow{display:flex;align-items:center;justify-content:center;font-size:22px;color:rgba(255,255,255,0.15);transition:color 0.5s,text-shadow 0.5s;}
+.dec-arrow.lit{color:#00e5a0;text-shadow:0 0 12px rgba(0,229,160,0.6);}
+
+/* INPUT cards */
+.inp-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:10px 12px;opacity:0;transform:translateY(12px);transition:all 0.4s;}
+.inp-card.show{opacity:1;transform:translateY(0);}
+.inp-card.lit{border-color:rgba(201,168,76,0.4);background:rgba(201,168,76,0.05);}
+.inp-icon{font-size:14px;margin-bottom:4px;}
+.inp-label{font-size:7px;letter-spacing:2px;color:rgba(255,255,255,0.25);text-transform:uppercase;margin-bottom:3px;}
+.inp-val{font-size:10px;font-weight:600;color:rgba(255,255,255,0.6);transition:color 0.4s;}
+.inp-card.lit .inp-val{color:#ffb700;}
+
+/* CLASSIFICATION */
+.cls-box{border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);}
+.cls-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;border:1px solid rgba(255,255,255,0.05);transition:all 0.4s;cursor:default;}
+.cls-row.scanning{background:rgba(255,183,0,0.06);border-color:rgba(255,183,0,0.3);animation:scanPulse 0.6s ease-in-out infinite alternate;}
+@keyframes scanPulse{from{opacity:0.6;}to{opacity:1;}}
+.cls-row.selected{background:rgba(0,229,160,0.08);border-color:rgba(0,229,160,0.35);box-shadow:0 0 16px rgba(0,229,160,0.15);}
+.cls-row.dimmed{opacity:0.25;}
+.cls-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.12);flex-shrink:0;transition:background 0.4s;}
+.cls-row.selected .cls-dot{background:#00e5a0;box-shadow:0 0 8px #00e5a0;}
+.cls-row.scanning .cls-dot{background:#ffb700;}
+.cls-name{font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);transition:color 0.4s;}
+.cls-row.selected .cls-name{color:#00e5a0;}
+.cls-row.scanning .cls-name{color:#ffb700;}
+.cls-sub{font-size:8px;color:rgba(255,255,255,0.2);margin-left:auto;text-align:right;line-height:1.3;}
+
+/* ACTION paths */
+.act-path{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.05);opacity:0.2;transition:all 0.5s;}
+.act-path.active-path{opacity:1;border-color:rgba(0,229,160,0.3);background:rgba(0,229,160,0.04);}
+.act-path.dim-path{opacity:0.12;}
+.act-step{display:flex;align-items:center;gap:8px;font-size:9px;color:rgba(255,255,255,0.4);transition:color 0.4s;}
+.act-path.active-path .act-step{color:rgba(255,255,255,0.7);}
+.act-dot2{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.1);flex-shrink:0;transition:background 0.4s;}
+.act-path.active-path .act-dot2{background:#00e5a0;}
+.act-connector{width:2px;height:10px;background:rgba(255,255,255,0.06);margin-left:1.5px;border-radius:1px;transition:background 0.4s;}
+.act-path.active-path .act-connector{background:rgba(0,229,160,0.3);}
+.act-title{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.2);margin-bottom:6px;transition:color 0.4s;}
+.act-path.active-path .act-title{color:#00e5a0;}
+
+/* Particella animata sul percorso attivo */
+.act-particle{width:6px;height:6px;border-radius:50%;background:#00e5a0;box-shadow:0 0 8px #00e5a0;position:absolute;opacity:0;animation:none;}
+
+/* ── S5 SEGMENTAZIONE ── */
+#s5{background:radial-gradient(ellipse at 50% 50%,#001205 0%,#000 80%);}
+.seg-table{width:100%;max-width:820px;border-collapse:collapse;margin-top:24px;}
+.seg-table th{padding:14px 18px;text-align:left;border-bottom:2px solid rgba(255,255,255,0.08);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(–gold);}
+.seg-table td{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:clamp(11px,1.4vw,14px);}
+.seg-table tr:last-child td{border-bottom:none;}
+.seg-table tr{opacity:0;transform:translateY(10px);transition:all 0.4s;}
+.seg-table tr.show{opacity:1;transform:translateY(0);}
+
+/* ── S6 BRAIN DQN ── */
+#s6{background:radial-gradient(ellipse at 50% 50%,#1a1000 0%,#000 80%);}
+.brain-container{display:flex;flex-direction:column;align-items:center;margin-top:24px;width:100%;max-width:820px;}
+.brain-flow{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;}
+.b-col{display:flex;flex-direction:column;gap:14px;flex:1;}
+.b-box{background:rgba(0,170,255,0.05);border:1px solid rgba(0,170,255,0.2);padding:14px;border-radius:8px;text-align:center;}
+.b-title{font-family:‘Orbitron’,sans-serif;font-size:9px;color:#00aaff;letter-spacing:2px;margin-bottom:5px;}
+.b-data{font-family:var(–mono);font-size:11px;color:#fff;line-height:1.5;}
+.b-arrow{font-size:22px;color:rgba(255,255,255,0.18);transition:color 0.3s;}
+.b-arrow.active{color:#00ffaa;text-shadow:0 0 10px #00ffaa;}
+.b-core{background:rgba(0,255,170,0.05);border:2px solid rgba(0,255,170,0.25);padding:22px;border-radius:14px;text-align:center;transition:all 0.3s;width:148px;}
+.b-core.active{box-shadow:0 0 28px rgba(0,255,170,0.4);border-color:#00ffaa;transform:scale(1.05);}
+.b-icon{font-size:34px;margin-bottom:7px;filter:grayscale(1);transition:filter 0.3s;}
+.b-core.active .b-icon{filter:grayscale(0);}
+.b-core-name{font-family:‘Orbitron’,sans-serif;font-size:11px;font-weight:bold;color:#00ffaa;}
+.b-opt{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);padding:11px 14px;border-radius:6px;font-size:11px;font-family:var(–mono);opacity:0.3;transition:all 0.3s;display:flex;align-items:center;gap:8px;}
+.b-opt.eval{opacity:1;border-color:#ffcc00;color:#ffcc00;box-shadow:0 0 14px rgba(255,204,0,0.2);transform:scale(1.02);}
+.b-opt.rej{opacity:0.35;border-color:#ff4444;color:#ff4444;}
+.b-opt.sel{opacity:1;border-color:#00ffaa;color:#00ffaa;box-shadow:0 0 18px rgba(0,255,170,0.3);background:rgba(0,255,170,0.1);transform:scale(1.05);font-weight:bold;}
+.b-final{background:rgba(0,170,255,0.05);border:1px solid rgba(0,170,255,0.2);padding:14px;border-radius:8px;text-align:center;opacity:0;transition:opacity 0.5s;}
+.b-final.show{opacity:1;border-color:#00ffaa;}
+
+/* ── S7 DASHBOARD NOC ── */
+#s7{background:var(–bg);font-family:var(–mono);display:block!important;padding:0;}
+#topbar{position:absolute;top:0;left:0;right:0;height:44px;background:rgba(7,10,18,0.98);border-bottom:1px solid var(–border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+.tb-left{display:flex;align-items:center;gap:14px;}
+.tb-logo{font-family:‘Inter’,sans-serif;font-size:16px;font-weight:800;letter-spacing:2px;color:#fff;}
+.tb-logo span{color:var(–gold);}
+.tb-title{font-size:8px;letter-spacing:3px;color:rgba(255,255,255,0.25);text-transform:uppercase;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-badge{font-size:7px;letter-spacing:2px;padding:3px 8px;border-radius:2px;border:1px solid;text-transform:uppercase;}
+.tb-badge.live{color:var(–green);border-color:rgba(0,229,160,0.25);display:flex;align-items:center;gap:4px;}
+.tb-badge.live::before{content:’’;width:4px;height:4px;border-radius:50%;background:var(–green);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tb-badge.warn{color:var(–yellow);border-color:rgba(255,183,0,0.25);}
+.tb-badge.ok{color:var(–green);border-color:rgba(0,229,160,0.15);}
+#s7 #main{position:absolute;top:44px;bottom:35px;left:0;right:0;display:grid;grid-template-columns:190px 1fr 1fr 200px;gap:2px;background:rgba(255,255,255,0.04);}
+.panel{background:var(–panel);display:flex;flex-direction:column;overflow:hidden;}
+.panel-header{flex-shrink:0;padding:10px 14px;border-bottom:1px solid var(–border);font-size:7px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:space-between;}
+.ph-badge{font-size:6px;letter-spacing:1px;padding:2px 6px;border-radius:2px;}
+.ph-badge.red{background:rgba(255,51,85,0.15);color:var(–red);border:1px solid rgba(255,51,85,0.2);}
+.ph-badge.green{background:rgba(0,229,160,0.1);color:var(–green);border:1px solid rgba(0,229,160,0.15);}
+.sig-block{padding:10px 14px;border-bottom:1px solid var(–border);transition:background 0.4s;}
+.sig-block.active{background:rgba(201,168,76,0.04);}
+.sig-label{font-size:6px;letter-spacing:2px;color:rgba(255,255,255,0.2);text-transform:uppercase;margin-bottom:4px;}
+.sig-value{font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);transition:color 0.4s;}
+.sig-block.active .sig-value{color:var(–gold);}
+.sig-bar{height:2px;background:rgba(255,255,255,0.05);border-radius:1px;margin-top:6px;overflow:hidden;}
+.sig-bar-fill{height:100%;border-radius:1px;width:0%;transition:width 1.2s ease;background:var(–gold);}
+.sig-source{font-size:6px;color:rgba(255,255,255,0.15);margin-top:4px;letter-spacing:1px;}
+.agent-status{padding:14px;margin-top:auto;border-top:1px solid var(–border);}
+.as-label{font-size:6px;letter-spacing:3px;color:rgba(255,255,255,0.2);text-transform:uppercase;margin-bottom:8px;}
+.as-state{font-size:11px;font-weight:700;padding:6px 10px;border-radius:3px;text-align:center;transition:all 0.5s;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.3);}
+.as-state.computing{background:rgba(201,168,76,0.08);border-color:rgba(201,168,76,0.2);color:var(–gold);}
+.as-state.acting{background:rgba(0,229,160,0.08);border-color:rgba(0,229,160,0.2);color:var(–green);}
+.map-panel{display:flex!important;flex-direction:column;}
+.canvas-wrapper{position:relative;flex:1;width:100%;min-height:0;overflow:hidden;background:#05070e;}
+.map-canvas{position:absolute;top:0;left:0;display:block;width:100%;height:100%;}
+#panel-right{overflow-y:auto;}
+#panel-right::-webkit-scrollbar{width:2px;}
+#panel-right::-webkit-scrollbar-thumb{background:var(–border);}
+.metric-card{padding:10px 14px;border-bottom:1px solid var(–border);flex-shrink:0;}
+.mc-label{font-size:6px;letter-spacing:2px;color:rgba(255,255,255,0.2);text-transform:uppercase;margin-bottom:4px;}
+.mc-val{font-size:16px;font-weight:700;transition:color 0.5s,transform 0.3s;}
+.mc-val.bad{color:var(–red);}.mc-val.warn{color:var(–yellow);}.mc-val.good{color:var(–green);}
+.mc-source{font-size:6px;color:rgba(255,255,255,0.12);margin-top:3px;letter-spacing:1px;line-height:1.4;}
+.mc-delta{font-size:7px;margin-top:2px;font-weight:500;}
+.mc-delta.imp{color:var(–green);}.mc-delta.deg{color:var(–red);}
+.tl-wrap{padding:8px 14px;flex:1;overflow-y:auto;min-height:60px;}
+.tl-wrap::-webkit-scrollbar{width:2px;}
+.tl-wrap::-webkit-scrollbar-thumb{background:var(–border);}
+.tl-row{display:flex;gap:8px;margin-bottom:8px;font-size:7px;line-height:1.5;opacity:0;animation:fadeUp 0.3s forwards;}
+.tl-time{color:var(–gold);min-width:35px;flex-shrink:0;}
+.tl-msg{color:rgba(255,255,255,0.4);}
+.tl-msg.g{color:var(–green);}.tl-msg.r{color:var(–red);}.tl-msg.y{color:var(–yellow);}
+#s7phasebar{position:absolute;bottom:0;left:0;right:0;height:35px;background:rgba(7,10,18,0.95);border-top:1px solid var(–border);padding:0 20px;display:flex;align-items:center;gap:20px;z-index:50;}
+#phase-text{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.4);flex:1;}
+#phase-time{font-size:9px;letter-spacing:1px;color:var(–gold);}
+#phase-progress{width:200px;height:2px;background:rgba(255,255,255,0.06);border-radius:1px;overflow:hidden;}
+#phase-progress-fill{height:100%;background:var(–gold);width:0%;transition:width 0.5s linear;}
+#controls-bar{position:absolute;bottom:45px;right:20px;display:flex;gap:6px;z-index:100;}
+.cbtn{padding:6px 14px;font-family:var(–mono);font-size:7px;letter-spacing:2px;background:rgba(7,10,18,0.9);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.35);border-radius:2px;cursor:pointer;transition:all 0.2s;}
+.cbtn:hover{border-color:rgba(201,168,76,0.4);color:var(–gold);}
+
+/* ── S8 RISULTATI ── */
+#s8{background:radial-gradient(ellipse at 50% 40%,#001a0a 0%,#000 70%);}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:580px;width:90%;margin:24px auto;}
+.result-card{background:rgba(0,255,170,0.025);border:1px solid rgba(0,255,170,0.09);border-radius:14px;padding:18px;opacity:0;transform:scale(0.94);transition:all 0.5s;}
+.result-card.show{opacity:1;transform:scale(1);}
+.rc-before{font-size:9px;font-weight:600;color:rgba(255,68,68,0.45);letter-spacing:2px;margin-bottom:6px;}
+.rc-after{font-size:9px;font-weight:600;color:rgba(0,255,170,0.45);letter-spacing:2px;margin-bottom:6px;margin-top:4px;}
+.rc-arrow{font-size:18px;display:block;margin:2px 0;}
+.rc-num{font-size:clamp(20px,3.5vw,34px);font-weight:800;}
+.rc-num.green{color:#00ffaa;text-shadow:0 0 18px rgba(0,255,170,0.28);}
+.rc-label{font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px;}
+.count-val{display:inline-block;transition:color 0.4s;}
+
+/* ── S9 RISCHI ── */
+#s9{background:radial-gradient(ellipse at 50% 50%,#110000 0%,#000 80%);}
+.risk-grid{display:flex;gap:18px;max-width:820px;margin-top:22px;width:90%;}
+.risk-box{background:rgba(255,255,255,0.03);border:1px solid var(–border);padding:20px;border-radius:12px;flex:1;}
+.risk-title{font-size:11px;color:var(–red);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;font-weight:bold;}
+.risk-title.miti{color:var(–green);}
+.risk-body{font-size:12px;line-height:1.6;color:rgba(255,255,255,0.55);}
+
+/* ── S10 ANALISI CRITICA 4.6 ── */
+#s10{background:radial-gradient(ellipse at 50% 50%,#030812 0%,#000 80%);}
+</style>
+
+</head>
+<body>
+
+<canvas id="bg3d"></canvas>
+
+<div id="stage">
+
+<!-- ══ S0 INTRO ══ -->
+
+<div class="scene active" id="s0">
+  <div class="intro-content">
+    <div class="intro-eyebrow">Economia e Gestione dell'Innovazione · AA 2025/26</div>
+    <div class="intro-title">Il futuro<br>del <em>5G</em><br>è intelligente.</div>
+    <div class="intro-sub">Come un agente AI risolve la congestione di rete<br>durante gli eventi — in tempo reale, senza intervento umano.</div>
+    <button class="intro-cta" id="btnStart">Inizia la Presentazione →</button>
+  </div>
+</div>
+
+<!-- ══ S1 FOLLA ══ -->
+
+<div class="scene" id="s1">
+  <div class="scene-tag">IL PROBLEMA (AS-IS)</div>
+  <div class="scene-title">La rete di oggi è solo reattiva.</div>
+  <div class="scene-desc">TIM gestisce la congestione manualmente. Il risultato durante gli eventi urbani? Collasso dell'esperienza utente.</div>
+  <div class="s1-body">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <div class="crowd-grid" id="crowdContainer"></div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.22);letter-spacing:2px;">~8.000 PRESENZE · RIMINI SUD · FERRAGOSTO</div>
+    </div>
+    <div class="phone-wrap">
+      <div class="iphone">
+        <div class="ph-notch"></div>
+        <div class="ph-status">
+          <div class="ph-time">21:03</div>
+          <div class="ph-sig-wrap" id="phSig">
+            <div class="ph-sb" style="height:3px;background:rgba(255,255,255,0.5)"></div>
+            <div class="ph-sb" style="height:5px;background:rgba(255,255,255,0.5)"></div>
+            <div class="ph-sb" style="height:7px;background:rgba(255,255,255,0.5)"></div>
+            <div class="ph-sb" style="height:9px;background:rgba(255,255,255,0.5)"></div>
+          </div>
+        </div>
+        <div class="ph-app">
+          <div class="ph-app-header">● INSTAGRAM</div>
+          <div class="ph-content" id="phContent">
+            <div class="ph-line" style="width:80%"></div>
+            <div class="ph-line" style="width:100%;height:40px;border-radius:4px;"></div>
+            <div class="ph-line" style="width:60%"></div>
+          </div>
+        </div>
+        <div class="ph-app">
+          <div class="ph-app-header">◉ CONNESSIONE</div>
+          <div class="ph-bar-row">
+            <div class="ph-bar-bg"><div class="ph-bar-fill" id="phBar" style="width:95%;background:#00ffaa"></div></div>
+            <div class="ph-pct" id="phPct" style="color:#00ffaa">95%</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label" id="phoneStatus">SEGNALE NORMALE</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2 NUMERI ══ -->
+
+<div class="scene" id="s2">
+  <div class="scene-tag" style="color:rgba(255,120,0,0.5)">EVIDENZA TECNICA</div>
+  <div class="scene-title" style="font-size:clamp(24px,4.5vw,50px)">Quando la rete collassa.</div>
+  <div class="stat-grid">
+    <div class="stat-card" id="sc1">
+      <div class="stat-num red">+2300%</div>
+      <div class="stat-label">Picco di traffico<br>rispetto alla baseline</div>
+    </div>
+    <div class="stat-card" id="sc2">
+      <div class="stat-num orange">280ms</div>
+      <div class="stat-label">Latenza media<br>in congestione</div>
+    </div>
+    <div class="stat-card" id="sc3">
+      <div class="stat-num yellow">54%</div>
+      <div class="stat-label">Throughput residuo<br>celle sature</div>
+    </div>
+  </div>
+  <div class="scene-desc" style="font-size:12px;margin-top:14px;">La degradazione inizia oltre l'85% di utilizzo dei PRB (Resource Blocks) · ~1.650 utenti TIM a rischio Churn<br><span style="font-size:10px;color:rgba(255,255,255,0.22);">Fonte: Barlacchi et al., Scientific Data 2015 · arXiv:2508.01047</span></div>
+</div>
+
+<!-- ══ S3 ARCHITETTURA ══ -->
+
+<div class="scene" id="s3">
+  <div class="s3-left">
+    <div class="scene-tag" style="color:rgba(0,200,120,0.45);margin-bottom:10px;">L'ARCHITETTURA (TO-BE)</div>
+    <div style="font-size:clamp(20px,3vw,34px);font-weight:800;line-height:1.2;margin-bottom:26px;">Tre modelli AI.<br>Una decisione.<br>Zero interruzioni.</div>
+    <div class="step" id="step1">
+      <div class="step-num">1</div>
+      <div><div class="step-title">LSTM · Prevede</div>
+      <div class="step-desc">Analizza serie temporali KPI RAN + 4 segnali multi-sorgente. Anticipa la congestione 6 ore prima.</div></div>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <div><div class="step-title">DQN · Decide</div>
+      <div class="step-desc">Valuta la policy ottimale di Load Balancing. Addestrato sul Digital Twin TIMplan senza rischi sulla rete reale.</div></div>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <div><div class="step-title">xApp Near-RT RIC · Agisce</div>
+      <div class="step-desc">Modifica il parametro CIO in 10–100ms via architettura O-RAN. Handover Small → Macro Cell.</div></div>
+    </div>
+    <div class="step" id="step4">
+      <div class="step-num" style="background:rgba(0,170,255,0.07);border-color:rgba(0,170,255,0.18);color:#00aaff;">✓</div>
+      <div><div class="step-title">SHAP · Spiega</div>
+      <div class="step-desc">Ogni decisione è tracciabile. Piena conformità AI Act UE 2024/1689.</div></div>
+    </div>
+  </div>
+  <div class="s3-right">
+    <div style="font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:3px;color:rgba(0,170,255,0.32);padding-bottom:7px;">INFRASTRUTTURA TIM ESISTENTE</div>
+    <div class="model-badge" id="mb1"><div class="mb-icon">📡</div><div><div class="mb-name">TIMatom · KPI RAN</div><div class="mb-desc">Dati storici per training LSTM</div></div></div>
+    <div class="model-badge" id="mb2"><div class="mb-icon">💻</div><div><div class="mb-name">TIMplan · Digital Twin</div><div class="mb-desc">Simulatore offline per training DQN</div></div></div>
+    <div class="model-badge" id="mb3"><div class="mb-icon">🛡️</div><div><div class="mb-name">5G Network Slicing</div><div class="mb-desc">Traffico emergenze sempre prioritario</div></div></div>
+    <div class="mini-map"><canvas id="miniCanvas"></canvas></div>
+  </div>
+</div>
+
+<!-- ══ S4 PROCESSO DECISIONALE ══ -->
+
+<div class="scene" id="s4">
+  <div class="scene-tag" style="color:rgba(0,170,255,0.5)">COME DECIDE L'AGENTE</div>
+  <div class="scene-title" style="font-size:clamp(20px,3.5vw,38px);">Legge i dati → Classifica l'evento → Sa cosa fare.</div>
+
+  <div class="dec-container">
+
+```
+<!-- COLONNA 1: INPUT -->
+<div class="dec-col" id="dec-inputs">
+  <div style="font-size:7px;letter-spacing:3px;color:rgba(255,255,255,0.2);text-transform:uppercase;margin-bottom:4px;">Segnali in ingresso</div>
+  <div class="inp-card" id="inp1"><div class="inp-icon">📅</div><div class="inp-label">Calendario</div><div class="inp-val">Ferragosto · Notte Bianca</div></div>
+  <div class="inp-card" id="inp2"><div class="inp-icon">🌤</div><div class="inp-label">Meteo ECMWF</div><div class="inp-val">28°C · Soleggiato · Weekend</div></div>
+  <div class="inp-card" id="inp3"><div class="inp-icon">📶</div><div class="inp-label">KPI RAN · TIMatom</div><div class="inp-val">Trend carico +12% ogni 15min</div></div>
+  <div class="inp-card" id="inp4"><div class="inp-icon">🚗</div><div class="inp-label">Traffico A14</div><div class="inp-val">Flusso → costa +340%</div></div>
+</div>
+
+<!-- FRECCIA 1 -->
+<div class="dec-arrow" id="darr1">→</div>
+
+<!-- COLONNA 2: CLASSIFICAZIONE -->
+<div class="dec-col">
+  <div style="font-size:7px;letter-spacing:3px;color:rgba(255,255,255,0.2);text-transform:uppercase;margin-bottom:4px;">Classificazione evento</div>
+  <div class="cls-box">
+    <div class="cls-row" id="cls-micro">
+      <div class="cls-dot"></div>
+      <div><div class="cls-name">MICRO-EVENTO</div></div>
+      <div class="cls-sub">&lt;5k persone<br>nessuna azione</div>
+    </div>
+    <div class="cls-row" id="cls-medio">
+      <div class="cls-dot"></div>
+      <div><div class="cls-name">EVENTO MEDIO</div></div>
+      <div class="cls-sub">5k–15k persone<br>MLB attivo</div>
+    </div>
+    <div class="cls-row" id="cls-mega">
+      <div class="cls-dot"></div>
+      <div><div class="cls-name">MEGA-EVENTO</div></div>
+      <div class="cls-sub">&gt;50k persone<br>allerta COW</div>
+    </div>
+  </div>
+</div>
+
+<!-- FRECCIA 2 -->
+<div class="dec-arrow" id="darr2">→</div>
+
+<!-- COLONNA 3: AZIONE -->
+<div class="dec-col">
+  <div style="font-size:7px;letter-spacing:3px;color:rgba(255,255,255,0.2);text-transform:uppercase;margin-bottom:4px;">Azione dell'agente</div>
+
+  <div class="act-path" id="act-noop">
+    <div class="act-title">Nessun intervento</div>
+    <div class="act-step"><div class="act-dot2"></div>Monitoraggio passivo continua</div>
+  </div>
+
+  <div class="act-path" id="act-mlb">
+    <div class="act-title">MLB Automatico</div>
+    <!-- Pannello 7 leve — appare prima dell'azione -->
+    <div class="leve-panel" id="leve-panel">
+      <div style="font-size:6px;letter-spacing:2px;color:rgba(255,255,255,0.2);margin-bottom:5px;text-transform:uppercase;">Gerarchia leve valutata</div>
+      <div class="leve-item" id="lv1">1. Load Balancing (MLB)</div>
+      <div class="leve-item" id="lv2">2. Spectrum Management</div>
+      <div class="leve-item" id="lv3">3. Network Slicing</div>
+      <div class="leve-item" id="lv4">4. Offloading Wi-Fi</div>
+      <div class="leve-item" id="lv5">5. Edge Caching (MEC)</div>
+      <div class="leve-item" id="lv6">6. Throttling Soft</div>
+      <div class="leve-item" id="lv7" style="color:rgba(255,51,85,0.3);">7. COW (fisico)</div>
+    </div>
+    <div class="act-step" id="mlb-step1" style="opacity:0;transition:opacity 0.4s;"><div class="act-dot2"></div>Modifica CIO via xApp</div>
+    <div class="act-connector" id="mlb-conn1" style="opacity:0;transition:opacity 0.4s;"></div>
+    <div class="act-step" id="mlb-step2" style="opacity:0;transition:opacity 0.4s;"><div class="act-dot2"></div>Handover Small → Macro</div>
+    <div class="act-connector" id="mlb-conn2" style="opacity:0;transition:opacity 0.4s;"></div>
+    <div class="act-step" id="mlb-step3" style="opacity:0;transition:opacity 0.4s;"><div class="act-dot2"></div>Completato in &lt;100ms</div>
+    <div class="act-connector" id="mlb-conn3" style="opacity:0;transition:opacity 0.4s;"></div>
+    <div class="act-step" id="mlb-step4" style="opacity:0;transition:opacity 0.4s;"><div class="act-dot2"></div>NOC riceve conferma SHAP</div>
+  </div>
+
+  <div class="act-path" id="act-cow">
+    <div class="act-title">Allerta NOC + COW</div>
+    <div class="act-step"><div class="act-dot2"></div>Allerta 48h prima</div>
+    <div class="act-connector"></div>
+    <div class="act-step"><div class="act-dot2"></div>Stima n° COW minime</div>
+    <div class="act-connector"></div>
+    <div class="act-step"><div class="act-dot2"></div>Piano logistico generato</div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div style="margin-top:16px;font-size:13px;font-style:italic;color:rgba(255,255,255,0.3);text-align:center;" id="dec-tagline"></div>
+</div>
+
+<!-- ══ S5 SEGMENTAZIONE ══ -->
+
+<div class="scene" id="s5">
+  <div class="scene-tag" style="color:rgba(0,200,120,0.45)">SEGMENTAZIONE STRATEGICA</div>
+  <div class="scene-title" style="font-size:clamp(22px,4vw,42px)">Non tutti gli eventi sono uguali.</div>
+  <div class="scene-desc">L'agente classifica e risponde in modo differenziato. Nessun over-engineering, nessun under-provisioning.</div>
+  <table class="seg-table" id="segTable">
+    <thead>
+      <tr class="show"><th>Categoria</th><th>Esempio</th><th>Rischio Rete</th><th>Soluzione TIM</th></tr>
+    </thead>
+    <tbody>
+      <tr id="seg1"><td>Mega-Evento</td><td>Concerto 100.000 pax</td><td>Oltre capacità fisica</td><td><b style="color:#ff4444">Hardware · COW obbligatorio</b></td></tr>
+      <tr id="seg2"><td>Evento Medio</td><td>Notte Bianca Rimini (8–15k)</td><td>SC sature · Macro libere</td><td><b style="color:#00ffaa">Software · Agente AI MLB ✓</b></td></tr>
+      <tr id="seg3"><td>Micro-Evento</td><td>Sagra locale &lt;2k pax</td><td>Picco temporaneo gestibile</td><td><b style="color:rgba(255,255,255,0.35)">Monitoraggio passivo</b></td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:20px;font-style:italic;color:var(--gold);text-align:center;max-width:700px;font-size:14px;line-height:1.5;opacity:0;transition:opacity 0.6s;" id="seg-quote">
+    "Il nostro sistema non mira a eliminare le infrastrutture fisiche, ma introduce una logica decisionale che massimizza l'OPEX sfruttando la capacità inutilizzata della rete esistente."
+  </div>
+</div>
+
+<!-- ══ S6 BRAIN DQN ══ -->
+
+<div class="scene" id="s6">
+  <div class="scene-tag" style="color:rgba(0,170,255,0.6)">IL MOTORE DECISIONALE</div>
+  <div class="scene-title" style="font-size:clamp(20px,3.5vw,40px)">Cosa succede in 100 millisecondi.</div>
+  <div class="brain-container">
+    <div class="brain-flow">
+      <div class="b-col" style="flex:0.6;">
+        <div class="b-box">
+          <div class="b-title">INPUT DATI</div>
+          <div class="b-data">SC-2: 98% carico<br>Latenza: 280ms<br>Utenti: 1.650</div>
+        </div>
+      </div>
+      <div class="b-arrow" id="bArr1">→</div>
+      <div class="b-col" style="flex:1;align-items:center;">
+        <div class="b-core" id="bCore">
+          <div class="b-icon">🧠</div>
+          <div class="b-core-name">Agente DQN</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.4);margin-top:5px;font-family:var(--mono);">Valutazione policy...</div>
+        </div>
+      </div>
+      <div class="b-arrow" id="bArr2">→</div>
+      <div class="b-col" style="flex:1.4;">
+        <div class="b-opt" id="bOpt1"><span style="font-size:13px;">⚡</span>1. Aumenta Potenza Segnale<br><span style="font-size:8px;color:rgba(255,255,255,0.35);display:block;margin-top:2px;">Scartato: spreco energetico, peggiora interferenze</span></div>
+        <div class="b-opt" id="bOpt2"><span style="font-size:13px;">✂️</span>2. Riduci la banda (Throttling)<br><span style="font-size:8px;color:rgba(255,255,255,0.35);display:block;margin-top:2px;">Scartato: penalizza il cliente, viola il contratto</span></div>
+        <div class="b-opt" id="bOpt3"><span style="font-size:13px;">🔄</span>3. Sposta utenti su cella vicina (Handover)<br><span style="font-size:8px;color:rgba(255,255,255,0.35);display:block;margin-top:2px;">Scelto: risolve il problema senza impatto sul cliente</span></div>
+      </div>
+      <div class="b-arrow" id="bArr3" style="opacity:0;">→</div>
+      <div class="b-col" style="flex:0.6;">
+        <div class="b-final" id="bFinal">
+          <div class="b-title" style="color:#00ffaa;">AZIONE xApp</div>
+          <div class="b-data" style="color:#00ffaa;">CIO modificato<br>su O-RAN RIC</div>
+        </div>
+      </div>
+    </div>
+    <button class="intro-cta" style="margin-top:32px;font-size:11px;padding:12px 32px;" id="btnBrain" onclick="runBrainAnim()">▶ Avvia Motore Decisionale</button>
+  </div>
+</div>
+
+<!-- ══ S7 DASHBOARD NOC ══ -->
+
+<div class="scene" id="s7">
+  <div id="topbar">
+    <div class="tb-left">
+      <div class="tb-logo">T<span>I</span>M</div>
+      <div style="width:1px;height:20px;background:var(--border);"></div>
+      <div><div class="tb-title">Network Operations Center · AI Agent Dashboard (PoC)</div></div>
+    </div>
+    <div style="position:absolute;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.18);" id="clock-display">SAB 15/08 · 21:00</div>
+    <div class="tb-right">
+      <div class="tb-badge warn" id="badge-status">⚠ EVENTO RILEVATO</div>
+      <div class="tb-badge live">SISTEMA ATTIVO</div>
+    </div>
+  </div>
+  <div id="main">
+    <div class="panel" id="panel-left">
+      <div class="panel-header">Segnali in Ingresso</div>
+      <div class="sig-block" id="sig-meteo">
+        <div class="sig-label">🌤 Meteo · ECMWF</div>
+        <div class="sig-value" id="sv-meteo">In attesa...</div>
+        <div class="sig-bar"><div class="sig-bar-fill" id="sb-meteo"></div></div>
+        <div class="sig-source">Fonte: ECMWF · previsione 72h</div>
+      </div>
+      <div class="sig-block" id="sig-a14">
+        <div class="sig-label">📶 KPI RAN Anticipati</div>
+        <div class="sig-value" id="sv-a14">In attesa...</div>
+        <div class="sig-bar"><div class="sig-bar-fill" id="sb-a14"></div></div>
+        <div class="sig-source">Fonte: TIM TIMatom · trend 15min</div>
+      </div>
+      <div class="sig-block" id="sig-cal">
+        <div class="sig-label">📅 Calendario</div>
+        <div class="sig-value" id="sv-cal">In attesa...</div>
+        <div class="sig-bar"><div class="sig-bar-fill" id="sb-cal"></div></div>
+        <div class="sig-source">Fonte: Eventi strutturati locali</div>
+      </div>
+      <div class="sig-block" id="sig-kpi">
+        <div class="sig-label">📡 KPI RAN in Tempo Reale</div>
+        <div class="sig-value" id="sv-kpi">In attesa...</div>
+        <div class="sig-bar"><div class="sig-bar-fill" id="sb-kpi"></div></div>
+        <div class="sig-source">Fonte: TIM TIMatom</div>
+      </div>
+      <div class="agent-status">
+        <div class="as-label">Stato Agente AI</div>
+        <div class="as-state" id="agent-state">IN ATTESA</div>
+        <div style="font-size:7px;color:rgba(255,255,255,0.12);margin-top:8px;line-height:1.6;">Architettura O-RAN Alliance<br>Traffico emergenze sempre prioritario</div>
+      </div>
+    </div>
+    <div class="panel map-panel" id="panel-map-bad">
+      <div class="panel-header"><span>Rimini Sud · Senza Agente AI</span><span class="ph-badge red" id="badge-bad">REATTIVO</span></div>
+      <div class="canvas-wrapper" id="cw-bad"><canvas class="map-canvas" id="map-bad"></canvas></div>
+    </div>
+    <div class="panel map-panel" id="panel-map-good">
+      <div class="panel-header"><span>Rimini Sud · Con Agente AI</span><span class="ph-badge green" id="badge-good">PREDITTIVO</span></div>
+      <div class="canvas-wrapper" id="cw-good"><canvas class="map-canvas" id="map-good"></canvas></div>
+    </div>
+    <div class="panel" id="panel-right">
+      <div class="panel-header">KPI Impatto</div>
+      <div class="metric-card">
+        <div class="mc-label">Utenti TIM Degradati</div>
+        <div style="display:flex;gap:8px;align-items:baseline;">
+          <div class="mc-val bad" id="kpi-usr-bad">—</div>
+          <div style="font-size:8px;color:rgba(255,255,255,0.2);">vs</div>
+          <div class="mc-val good" id="kpi-usr-good">—</div>
+        </div>
+        <div class="mc-delta imp" id="kpi-usr-delta"></div>
+        <div class="mc-source">8.000 pres. × 23,5% quota TIM (AGCOM Q3 2024)</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Energia Risparmiata (ESG)</div>
+        <div style="display:flex;gap:8px;align-items:baseline;">
+          <div class="mc-val bad">0 kWh</div>
+          <div style="font-size:8px;color:rgba(255,255,255,0.2);">vs</div>
+          <div class="mc-val good" id="kpi-esg-good">—</div>
+        </div>
+        <div class="mc-delta imp" id="kpi-esg-delta"></div>
+        <div class="mc-source">Mancata attivazione COW (6–10 l/h diesel)</div>
+      </div>
+      <div class="metric-card" style="border-bottom:none;">
+        <div class="mc-label">Risparmio OPEX Stimato</div>
+        <div style="display:flex;gap:8px;align-items:baseline;">
+          <div class="mc-val bad">0 €</div>
+          <div style="font-size:8px;color:rgba(255,255,255,0.2);">vs</div>
+          <div class="mc-val good" id="kpi-opex-good">—</div>
+        </div>
+        <div class="mc-delta imp" id="kpi-opex-delta"></div>
+        <div class="mc-source">Logistica COW evitata per evento</div>
+      </div>
+      <div class="panel-header" style="border-top:1px solid var(--border);">Log NOC · Explainability SHAP</div>
+      <div class="tl-wrap" id="tl-wrap"></div>
+    </div>
+  </div>
+  <div id="s7phasebar">
+    <div id="phase-time">21:00</div>
+    <div id="phase-text">Sistema in inizializzazione</div>
+    <div id="phase-progress"><div id="phase-progress-fill"></div></div>
+  </div>
+  <div id="controls-bar">
+    <button class="cbtn" onclick="togglePause()" id="btn-pause">⏸ PAUSA</button>
+    <button class="cbtn" onclick="restartSim()">↺ RICOMINCIA</button>
+  </div>
+</div>
+
+<!-- ══ S8 RISULTATI ══ -->
+
+<div class="scene" id="s8">
+  <div class="scene-tag" style="color:rgba(0,229,160,0.5)">IL VALORE GENERATO</div>
+  <div class="scene-title" style="font-size:clamp(24px,4.5vw,50px)">Efficienza = Sostenibilità.</div>
+  <div class="result-grid">
+    <div class="result-card" id="rc1">
+      <div class="rc-before">PRIMA</div>
+      <div class="rc-num" style="color:#ff4444;"><span class="count-val" id="cnt1">280</span>ms</div>
+      <span class="rc-arrow">↓</span>
+      <div class="rc-after">DOPO (MLB Attivo)</div>
+      <div class="rc-num green"><span class="count-val" id="cnt2">16</span>ms</div>
+      <div class="rc-label">Latenza stabilizzata · −94%</div>
+    </div>
+    <div class="result-card" id="rc2">
+      <div class="rc-before">OPEX COW</div>
+      <div class="rc-num" style="color:#ff8800;">~4.500€</div>
+      <span class="rc-arrow">↓</span>
+      <div class="rc-after">OPEX AGENTE AI</div>
+      <div class="rc-num green">~0€</div>
+      <div class="rc-label">Zero deployment fisico</div>
+    </div>
+    <div class="result-card" id="rc3">
+      <div class="rc-num green" style="font-size:clamp(18px,3vw,30px);"><span class="count-val" id="cnt5">1.650</span></div>
+      <div class="rc-label" style="margin-top:5px;">Utenti TIM riconnessi<br>senza interruzione</div>
+    </div>
+    <div class="result-card" id="rc4">
+      <div class="rc-num green" style="font-size:clamp(18px,3vw,30px);"><span class="count-val" id="cnt6">1.420</span> kWh</div>
+      <div class="rc-label" style="margin-top:5px;">Green RAN · risparmio energetico<br>mancata accensione COW</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S9 RISCHI ══ -->
+
+<div class="scene" id="s9">
+  <div class="scene-tag" style="color:rgba(255,51,85,0.5)">SAFETY FIRST</div>
+  <div class="scene-title" style="font-size:clamp(22px,4vw,42px)">Rischi e Mitigazioni</div>
+  <div class="risk-grid">
+    <div class="risk-box">
+      <div class="risk-title">⚠ Ping-Pong Effect</div>
+      <div class="risk-body">Events imprevisti o distribution shift possono indurre l'agente a oscillazioni continue tra celle (Signaling Storm), peggiorando la congestione invece di risolverla.</div>
+    </div>
+    <div class="risk-box" style="border-color:rgba(0,229,160,0.2);">
+      <div class="risk-title miti">🛡 Hysteresis + Kill-Switch</div>
+      <div class="risk-body">Circuiti di isteresi evitano handover ravvicinati. Se l'incertezza SHAP supera la soglia di guardia, il sistema cede il controllo alle policy standard SON. L'operatore NOC mantiene sempre il Kill-Switch.</div>
+    </div>
+    <div class="risk-box">
+      <div class="risk-title">⚠ Privacy GDPR</div>
+      <div class="risk-body">I dati di misurazione della rete contengono informazioni sulla posizione degli utenti mobili.</div>
+      <div class="risk-body" style="margin-top:8px;">Mitigazione: aggregazione a livello di cella, anonimizzazione prima dell'ingestion. Nessun dato personale trattato dall'agente (GDPR 2016/679).</div>
+    </div>
+    <div class="risk-box" style="border-color:rgba(201,168,76,0.2);">
+      <div class="risk-title" style="color:var(--gold);">📋 AI Act UE 2024/1689</div>
+      <div class="risk-body">Il sistema rientra nella categoria Rischio Limitato. SHAP garantisce la spiegabilità di ogni decisione al NOC. Supervisione umana garantita in ogni momento.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S10 ANALISI CRITICA 4.6 ══ -->
+
+<div class="scene" id="s10">
+  <div class="scene-tag" style="color:rgba(201,168,76,0.5)">ANALISI CRITICA · §4.6</div>
+  <div class="scene-title" style="font-size:clamp(16px,2.6vw,26px);">Limiti Fisici, Backhaul e Strategia Asset-Light</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;width:94%;max-width:1000px;">
+    <!-- BOX 1 -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,183,0,0.3);border-radius:10px;padding:13px 11px;opacity:0;transition:opacity 0.5s,transform 0.5s;transform:translateY(16px)" id="box46a">
+      <div style="font-size:9px;letter-spacing:2px;color:#ffb700;margin-bottom:8px;text-transform:uppercase;">⚠ Perimetro Operativo</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+        <div style="background:rgba(0,229,160,0.10);border-left:3px solid #00e5a0;border-radius:4px;padding:6px 9px;"><div style="font-size:9.5px;color:#00e5a0;font-weight:700;">✓ EVENTI MEDI</div><div style="font-size:7.5px;color:rgba(255,255,255,0.45);margin-top:2px;">5.000–15.000 presenze · MLB risolve in autonomia</div></div>
+        <div style="background:rgba(255,183,0,0.09);border-left:3px solid #ffb700;border-radius:4px;padding:6px 9px;"><div style="font-size:9.5px;color:#ffb700;font-weight:700;">⚡ EVENTI GRANDI</div><div style="font-size:7.5px;color:rgba(255,255,255,0.45);margin-top:2px;">50.000+ presenze · agente ottimizza n° COW</div></div>
+        <div style="background:rgba(255,51,85,0.09);border-left:3px solid #ff3355;border-radius:4px;padding:6px 9px;"><div style="font-size:9.5px;color:#ff3355;font-weight:700;">✗ LIMITE FISICO</div><div style="font-size:7.5px;color:rgba(255,255,255,0.45);margin-top:2px;">Capacità celle fisicamente insufficiente → COW necessaria</div></div>
+      </div>
+      <div style="font-size:7px;color:rgba(255,255,255,0.32);line-height:1.6;border-top:1px solid rgba(255,255,255,0.07);padding-top:7px;">Il sistema non è una soluzione universale. Per gli eventi medi elimina il dispiegamento fisico. Per i grandi eventi stima il numero minimo di COW riducendo l'over-provisioning.</div>
+    </div>
+    <!-- BOX 2 -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(0,170,255,0.3);border-radius:10px;padding:13px 11px;opacity:0;transition:opacity 0.5s 0.18s,transform 0.5s 0.18s;transform:translateY(16px)" id="box46b">
+      <div style="font-size:9px;letter-spacing:2px;color:#00aaff;margin-bottom:8px;text-transform:uppercase;">🔧 COW e Backhaul</div>
+      <div style="font-size:8px;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:4px;">Cell on Wheels — costi OPEX:</div>
+      <div style="display:flex;gap:5px;margin-bottom:9px;">
+        <div style="flex:1;background:rgba(255,51,85,0.09);border-radius:4px;padding:5px 6px;text-align:center;"><div style="font-size:8.5px;color:#ff3355;">⛽ Diesel H24</div><div style="font-size:7px;color:rgba(255,255,255,0.38);margin-top:2px;">6–10 l/h · impatto ESG negativo</div></div>
+        <div style="flex:1;background:rgba(255,51,85,0.09);border-radius:4px;padding:5px 6px;text-align:center;"><div style="font-size:8.5px;color:#ff3355;">📡 Backhaul</div><div style="font-size:7px;color:rgba(255,255,255,0.38);margin-top:2px;">Microonde LOS o fibra temporanea</div></div>
+      </div>
+      <div style="font-size:8px;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:4px;">Se backhaul saturo → 2 livelli:</div>
+      <div style="background:rgba(0,170,255,0.08);border-left:3px solid #00aaff;border-radius:4px;padding:6px 8px;margin-bottom:4px;"><div style="font-size:8.5px;color:#00aaff;font-weight:700;">Tattico — Priorità Traffico</div><div style="font-size:7px;color:rgba(255,255,255,0.42);margin-top:2px;">Riduce streaming video → priorità emergenze e POS</div></div>
+      <div style="background:rgba(0,229,160,0.08);border-left:3px solid #00e5a0;border-radius:4px;padding:6px 8px;margin-bottom:8px;"><div style="font-size:8.5px;color:#00e5a0;font-weight:700;">Strategico — Consiglio Investimenti</div><div style="font-size:7px;color:rgba(255,255,255,0.42);margin-top:2px;">I log delle congestioni guidano dove ampliare la fibra</div></div>
+      <div style="font-size:7px;color:rgba(255,255,255,0.32);line-height:1.6;border-top:1px solid rgba(255,255,255,0.07);padding-top:7px;">Il bilanciamento agisce solo sulla rete radio. Se il problema è nella fibra a monte, il sistema lo rileva e cambia strategia automaticamente.</div>
+    </div>
+    <!-- BOX 3 -->
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:13px 11px;opacity:0;transition:opacity 0.5s 0.36s,transform 0.5s 0.36s;transform:translateY(16px)" id="box46c">
+      <div style="font-size:9px;letter-spacing:2px;color:#c9a84c;margin-bottom:8px;text-transform:uppercase;">💼 Strategia Asset-Light</div>
+      <div style="background:rgba(201,168,76,0.10);border-left:3px solid #c9a84c;border-radius:4px;padding:6px 9px;margin-bottom:8px;"><div style="font-size:9px;color:#c9a84c;font-weight:700;">NetCo → KKR · 1° luglio 2024</div><div style="font-size:7px;color:rgba(255,255,255,0.42);margin-top:3px;">Valore fino a 22 Mld € · Debito −13,8 Mld<br>TIM: da operatore integrato a <b style="color:#c9a84c;">ServCo</b></div></div>
+      <div style="font-size:8px;color:rgba(255,255,255,0.55);font-weight:700;margin-bottom:5px;">Make / Buy / Partner:</div>
+      <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px;">
+        <div style="display:flex;align-items:flex-start;gap:7px;"><div style="font-size:8px;color:#00e5a0;font-weight:700;min-width:42px;">MAKE</div><div style="font-size:7px;color:rgba(255,255,255,0.42);">LSTM + DQN su TIMatom e TIMplan esistenti</div></div>
+        <div style="display:flex;align-items:flex-start;gap:7px;"><div style="font-size:8px;color:#00aaff;font-weight:700;min-width:42px;">BUY</div><div style="font-size:7px;color:rgba(255,255,255,0.42);">API meteo ECMWF · Dati traffico A14 open data</div></div>
+        <div style="display:flex;align-items:flex-start;gap:7px;"><div style="font-size:8px;color:#ffb700;font-weight:700;min-width:42px;">PARTNER</div><div style="font-size:7px;color:rgba(255,255,255,0.42);">Standard O-RAN Alliance per xApp</div></div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.13);border-radius:4px;padding:6px 9px;margin-bottom:8px;"><div style="font-size:8px;color:rgba(255,255,255,0.45);font-weight:700;margin-bottom:2px;">🛰 Piano C — Evoluzione futura</div><div style="font-size:7px;color:rgba(255,255,255,0.32);line-height:1.5;">Backhaul LEO satellitare Out-of-Band per blackout totale dorsale terrestre. Identificato come step evolutivo, fuori dall'ambito attuale.</div></div>
+      <div style="font-size:7px;color:rgba(255,255,255,0.32);line-height:1.6;border-top:1px solid rgba(255,255,255,0.07);padding-top:7px;">Dopo la cessione di NetCo a KKR, TIM non può permettersi CAPEX pesanti. Il nostro agente è coerente: zero nuove infrastrutture, massimo valore dall'hardware esistente.</div>
+    </div>
+  </div>
+  <div style="font-size:9px;color:rgba(255,255,255,0.2);margin-top:10px;text-align:center;">Comunicato TIM 1° lug. 2024 · Taleb et al., IEEE Communications Magazine 2017</div>
+</div>
+
+</div><!-- /stage -->
+
+<!-- NAV -->
+
+<div id="nav">
+  <button class="nav-dot active" onclick="goTo(0)"></button>
+  <button class="nav-dot" onclick="goTo(1)"></button>
+  <button class="nav-dot" onclick="goTo(2)"></button>
+  <button class="nav-dot" onclick="goTo(3)"></button>
+  <button class="nav-dot" onclick="goTo(4)"></button>
+  <button class="nav-dot" onclick="goTo(5)"></button>
+  <button class="nav-dot" onclick="goTo(6)"></button>
+  <button class="nav-dot" onclick="goTo(7)"></button>
+  <button class="nav-dot" onclick="goTo(8)"></button>
+  <button class="nav-dot" onclick="goTo(9)"></button>
+  <button class="nav-dot" onclick="goTo(10)"></button>
+</div>
+<button id="btnPrev" onclick="goPrev()">←</button>
+<button id="btnNext" onclick="goNext()">AVANTI →</button>
+
+<script>
+/* ══ SCENARIO CONFIG ══ */
+const SCENARIO = {
+  seed: 42,
+  nClients: 1650,
+  initialLoadMin: 15, initialLoadMax: 25,
+  microSaturation: 96, macroBaseline: 32,
+  microAfterMLB: 63, macroAfterMLB: 72,
+  energySavedKWh: 1420, opexSavedEur: 450,
+  PS: [0,4,12,22,34,50],
+};
+
+/* ══ PRNG deterministico Mulberry32 ══ */
+function mulberry32(seed){
+  return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+}
+const rnd = mulberry32(SCENARIO.seed);
+
+/* ══ BG 3D ══ */
+const canvas3d=document.getElementById('bg3d'),ctx3d=canvas3d.getContext('2d');
+let w3d,h3d;
+const particles3d=[];
+function resize3d(){w3d=canvas3d.width=window.innerWidth;h3d=canvas3d.height=window.innerHeight;}
+window.addEventListener('resize',resize3d);resize3d();
+for(let i=0;i<200;i++)particles3d.push({x:(rnd()-.5)*3000,y:(rnd()-.5)*3000,z:rnd()*2000});
+function render3d(){
+  ctx3d.fillStyle='#000';ctx3d.fillRect(0,0,w3d,h3d);
+  const cx=w3d/2,cy=h3d/2;
+  particles3d.forEach(p=>{
+    p.z-=4;if(p.z<1){p.z=2000;p.x=(rnd()-.5)*3000;p.y=(rnd()-.5)*3000;}
+    const sc=800/p.z,px=cx+p.x*sc,py=cy+p.y*sc,sz=Math.max(.5,2.5*sc),al=Math.min(1,(2000-p.z)/800);
+    ctx3d.globalAlpha=al;ctx3d.fillStyle='#00ffaa';ctx3d.beginPath();ctx3d.arc(px,py,sz,0,Math.PI*2);ctx3d.fill();
+    if(sc>.3){ctx3d.strokeStyle=`rgba(0,170,255,${0.4*al})`;ctx3d.lineWidth=sz*.5;ctx3d.beginPath();ctx3d.moveTo(px,py);const ps=800/(p.z+150);ctx3d.lineTo(cx+p.x*ps,cy+p.y*ps);ctx3d.stroke();}
+  });
+  ctx3d.globalAlpha=1;requestAnimationFrame(render3d);
+}
+render3d();
+
+/* ══ AUDIO ══ */
+const REDUCED_MOTION=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let AC=null;
+function getAC(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+  return AC;
+}
+document.addEventListener('click',function onFC(){getAC();document.removeEventListener('click',onFC);},{once:true});
+function beep(freq,dur,vol,type){
+  if(REDUCED_MOTION)return;
+  const ac=getAC();if(!ac)return;
+  try{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(vol||.12,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.start(ac.currentTime);o.stop(ac.currentTime+dur+.05);}catch(e){}
+}
+const sfxClick=()=>beep(880,.08,.08,'sine');
+const sfxWarn=()=>{beep(220,.18,.1,'sawtooth');setTimeout(()=>beep(180,.2,.1,'sawtooth'),100);};
+const sfxAction=()=>{beep(660,.08,.1,'sine');setTimeout(()=>beep(880,.08,.1,'sine'),80);setTimeout(()=>beep(1100,.12,.1,'sine'),160);};
+const sfxResolve=()=>[440,550,660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.15,.1,'sine'),i*80));
+const sfxNav=()=>beep(600,.05,.05,'sine');
+
+/* ══ NAVIGATION ══ */
+let cur=0;
+const total=11;
+let transitioning=false;
+function goTo(n,skipSound){
+  if(transitioning||n===cur)return;
+  if(!skipSound)sfxNav();
+  transitioning=true;
+  const prev=cur;cur=n;
+  const scenes=document.querySelectorAll('.scene');
+  scenes[prev].classList.remove('active');scenes[prev].classList.add('prev');
+  scenes[n].classList.remove('prev');scenes[n].classList.add('active');
+  setTimeout(()=>{scenes[prev].classList.remove('prev');transitioning=false;},700);
+  document.querySelectorAll('.nav-dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  document.getElementById('btnPrev').style.opacity=n===0?'0':'1';
+  document.getElementById('btnNext').textContent=n===total-1?'RICOMINCIA →':'AVANTI →';
+  onEnterScene(n);
+}
+function goNext(){if(cur<total-1)goTo(cur+1);else goTo(0);}
+function goPrev(){if(cur>0)goTo(cur-1);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();goNext();}
+  if(e.key==='ArrowLeft'){e.preventDefault();goPrev();}
+});
+document.getElementById('btnStart').addEventListener('click',function(){
+  getAC();if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});
+  goNext();
+});
+
+function onEnterScene(n){
+  const b3=document.getElementById('bg3d');
+  if(b3)b3.classList.toggle('show',n===0||n===5||n===9);
+  if(n===1)buildCrowd();
+  if(n===2)showStats();
+  if(n===3)showSteps();
+  if(n===4)runDecisionAnim();
+  if(n===5)showSeg();
+  if(n===6)resetBrainAnim();
+  if(n===7)initSim();
+  if(n===8)showResults();
+  if(n===10)animateBoxes46();
+}
+
+/* ══ S1 FOLLA ══ */
+let crowdBuilt=false;
+function buildCrowd(){
+  if(crowdBuilt)return;crowdBuilt=true;
+  const c=document.getElementById('crowdContainer');
+  const emojis=['👨','👩','👦','🧔','👱','👩‍🦱','🧑','👴','👧','🧕'];
+  for(let i=0;i<40;i++){
+    (idx=>{
+      const d=document.createElement('div');d.className='person';d.style.animationDelay=(idx*.025)+'s';
+      const isOk=idx>=16;const colr=isOk?'rgba(255,255,255,0.4)':'rgba(0,255,170,0.7)';let bar='';
+      for(let b=0;b<4;b++){const h=[3,5,7,9][b];bar+=`<div class="sb" style="height:${h}px;background:${colr}"></div>`;}
+      d.innerHTML=`<div class="person-icon">${emojis[idx%emojis.length]}</div><div class="sig">${bar}</div>`;
+      c.appendChild(d);
+      if(!isOk){setTimeout(()=>{const bars=d.querySelectorAll('.sb');const keep=1+Math.floor(rnd()*1.5);bars.forEach((b,bi)=>{if(bi>=keep){b.style.background='rgba(255,255,255,0.07)';b.style.height='3px';}else b.style.background='#ff4444';});},800+idx*60);}
+    })(i);
+  }
+  setTimeout(animatePhone,1200);
+}
+function animatePhone(){
+  const steps=[
+    {bar:'78%',col:'#88ff44',sig:3,pct:'78%',label:'SEGNALE BUONO'},
+    {bar:'52%',col:'#ffcc00',sig:2,pct:'52%',label:'SEGNALE DEBOLE'},
+    {bar:'24%',col:'#ff8800',sig:1,pct:'24%',label:'SEGNALE SCARSO',spin:true},
+    {bar:'8%', col:'#ff2244',sig:0,pct:'8%', label:'⚠ CONNESSIONE LENTA',spin:true},
+  ];
+  steps.forEach((s,i)=>setTimeout(()=>{
+    document.getElementById('phBar').style.width=s.bar;document.getElementById('phBar').style.background=s.col;
+    document.getElementById('phPct').textContent=s.pct;document.getElementById('phPct').style.color=s.col;
+    document.getElementById('phoneStatus').textContent=s.label;document.getElementById('phoneStatus').style.color=s.col;
+    document.querySelectorAll('.ph-sb').forEach((sb,si)=>sb.style.background=si<s.sig?'rgba(255,255,255,0.5)':'rgba(255,255,255,0.07)');
+    if(s.spin&&!document.getElementById('phSpinner')){
+      document.getElementById('phContent').innerHTML='<div class="ph-line loading-anim" style="width:90%"></div><div class="ph-spinner-wrap"><div class="ph-spinner" id="phSpinner"></div><div class="ph-spinner-txt">CARICAMENTO...</div></div><div class="ph-line loading-anim" style="width:70%"></div>';
+    }
+    if(i>0)sfxWarn();
+  },i*900));
+}
+
+/* ══ S2 STATS ══ */
+function showStats(){['sc1','sc2','sc3'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),250+i*200));}
+
+/* ══ S3 STEPS ══ */
+let stepsShown=false;
+function showSteps(){
+  if(stepsShown)return;stepsShown=true;
+  ['step1','step2','step3','step4'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),180+i*180));
+  ['mb1','mb2','mb3'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),280+i*160));
+  initMiniMap();
+}
+let mmRunning=false;
+function initMiniMap(){
+  if(mmRunning)return;mmRunning=true;
+  const mc=document.getElementById('miniCanvas');if(!mc)return;
+  const mx=mc.getContext('2d');
+  function rsz(){mc.width=mc.offsetWidth||200;mc.height=mc.offsetHeight||160;}rsz();
+  const mC=[{x:.5,y:.5,r:.2},{x:.5,y:.15,r:.16},{x:.8,y:.35,r:.15},{x:.2,y:.35,r:.15},{x:.78,y:.7,r:.14},{x:.2,y:.7,r:.14}];
+  const mA=[];
+  setInterval(()=>mA.push({fi:0,ti:1+Math.floor(rnd()*5),p:0}),700);
+  function rl(){
+    const W=mc.width,H=mc.height;mx.clearRect(0,0,W,H);
+    mC.forEach(c=>{
+      const x=c.x*W,y=c.y*H,r=c.r*Math.min(W,H);
+      const g=mx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,255,170,0.1)');g.addColorStop(1,'rgba(0,255,170,0)');
+      mx.beginPath();mx.arc(x,y,r,0,Math.PI*2);mx.fillStyle=g;mx.fill();
+      mx.beginPath();mx.arc(x,y,c===mC[0]?9:6,0,Math.PI*2);mx.fillStyle='rgba(0,3,10,0.9)';mx.fill();
+      mx.strokeStyle='#00ffaa';mx.lineWidth=c===mC[0]?1.8:1.2;mx.stroke();
+    });
+    mA.filter(a=>a.p<1).forEach(a=>{
+      a.p+=.022;const f=mC[a.fi],t=mC[a.ti];
+      const fx=f.x*W,fy=f.y*H,tx=t.x*W,ty=t.y*H,p=a.p;
+      const x=fx+(tx-fx)*p,y=fy+(ty-fy)*p;
+      mx.beginPath();mx.arc(x,y,3,0,Math.PI*2);mx.fillStyle=`rgba(0,255,170,${0.8*(1-Math.abs(p-.5)*.3)})`;mx.fill();
+    });
+    mA.splice(0,mA.findIndex(a=>a.p>=1)+1);
+    requestAnimationFrame(rl);
+  }
+  rl();
+}
+
+/* ══ S4 PROCESSO DECISIONALE ANIMATO ══ */
+let decAnimDone=false;
+function runDecisionAnim(){
+  if(decAnimDone)return;decAnimDone=true;
+
+  /* Fase 1 — INPUT appaiono uno per uno */
+  ['inp1','inp2','inp3','inp4'].forEach((id,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(id);
+      if(el){el.classList.add('show');el.classList.add('lit');sfxClick();}
+    },300+i*300);
+  });
+
+  /* Freccia 1 si illumina */
+  setTimeout(()=>document.getElementById('darr1').classList.add('lit'),1600);
+
+  /* Fase 2 — scansione classificazione */
+  const rows=['cls-micro','cls-medio','cls-mega'];
+  setTimeout(()=>{
+    let idx=0;
+    const scan=setInterval(()=>{
+      rows.forEach(r=>document.getElementById(r).className='cls-row');
+      if(idx<rows.length){
+        document.getElementById(rows[idx]).className='cls-row scanning';
+        sfxClick();idx++;
+      } else {
+        clearInterval(scan);
+        /* Si ferma su EVENTO MEDIO */
+        rows.forEach(r=>document.getElementById(r).className='cls-row dimmed');
+        document.getElementById('cls-medio').className='cls-row selected';
+        sfxAction();
+        /* Freccia 2 si illumina */
+        setTimeout(()=>document.getElementById('darr2').classList.add('lit'),400);
+
+        /* Fase 3 — percorso MLB si illumina e mostra pannello leve */
+        setTimeout(()=>{
+          document.getElementById('act-noop').className='act-path dim-path';
+          document.getElementById('act-cow').className='act-path dim-path';
+          document.getElementById('act-mlb').className='act-path active-path';
+
+          /* Mostra pannello leve */
+          const panel=document.getElementById('leve-panel');
+          if(panel)panel.classList.add('show');
+
+          /* Scansione rapida delle 7 leve — una per una */
+          const leveIds=['lv1','lv2','lv3','lv4','lv5','lv6','lv7'];
+          let li=0;
+          const leveScan=setInterval(()=>{
+            /* Resetta la precedente */
+            if(li>0)document.getElementById(leveIds[li-1]).className='leve-item lev-skip';
+            if(li<leveIds.length){
+              document.getElementById(leveIds[li]).className='leve-item lev-scan';
+              sfxClick();li++;
+            } else {
+              clearInterval(leveScan);
+              /* Leva 1 (MLB) è quella scelta — si illumina verde */
+              document.getElementById('lv1').className='leve-item lev-ok';
+              sfxResolve();
+
+              /* Appaiono gli step dell'azione uno per uno */
+              ['mlb-step1','mlb-conn1','mlb-step2','mlb-conn2','mlb-step3','mlb-conn3','mlb-step4'].forEach((id,i)=>{
+                setTimeout(()=>{
+                  const el=document.getElementById(id);
+                  if(el)el.style.opacity='1';
+                },300+i*220);
+              });
+
+              /* Tagline finale */
+              setTimeout(()=>{
+                const tl=document.getElementById('dec-tagline');
+                if(tl){tl.textContent='"Non reagisce agli eventi — li anticipa."';tl.style.opacity='1';}
+              },2400);
+            }
+          },280);
+
+        },600);
+      }
+    },500);
+  },2000);
+}
+
+/* ══ S5 SEGMENTAZIONE ══ */
+let segShown=false;
+function showSeg(){
+  if(segShown)return;segShown=true;
+  ['seg1','seg2','seg3'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),200+i*200));
+  setTimeout(()=>{const q=document.getElementById('seg-quote');if(q)q.style.opacity='1';},900);
+}
+
+/* ══ S6 BRAIN DQN ══ */
+function resetBrainAnim(){
+  ['bArr1','bArr2'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('bArr3').style.opacity='0';
+  document.getElementById('bCore').classList.remove('active');
+  ['bOpt1','bOpt2','bOpt3'].forEach(id=>document.getElementById(id).className='b-opt');
+  document.getElementById('bFinal').classList.remove('show');
+  const btn=document.getElementById('btnBrain');
+  if(btn){btn.disabled=false;btn.textContent='▶ Avvia Motore Decisionale';}
+}
+function runBrainAnim(){
+  getAC();
+  const btn=document.getElementById('btnBrain');
+  btn.disabled=true;btn.textContent='Calcolo in corso...';
+  setTimeout(()=>{document.getElementById('bArr1').classList.add('active');sfxClick();},300);
+  setTimeout(()=>{document.getElementById('bCore').classList.add('active');document.getElementById('bArr2').classList.add('active');sfxAction();},800);
+  setTimeout(()=>{document.getElementById('bOpt1').classList.add('eval');sfxClick();},1600);
+  setTimeout(()=>{document.getElementById('bOpt1').className='b-opt rej';sfxWarn();},2200);
+  setTimeout(()=>{document.getElementById('bOpt2').classList.add('eval');sfxClick();},3000);
+  setTimeout(()=>{document.getElementById('bOpt2').className='b-opt rej';sfxWarn();},3600);
+  setTimeout(()=>{document.getElementById('bOpt3').classList.add('sel');sfxAction();},4400);
+  setTimeout(()=>{document.getElementById('bArr3').style.opacity='1';document.getElementById('bArr3').classList.add('active');document.getElementById('bFinal').classList.add('show');sfxResolve();btn.textContent='✓ Decisione Presa';},5200);
+}
+
+/* ══ S7 NOC SIMULATION ══ */
+const CELLS=[
+  {id:'SC-1',name:'Small Cell Lido N.', x:.82,y:.18,type:'micro'},
+  {id:'SC-2',name:'Small Cell Lido C.', x:.78,y:.50,type:'micro'},
+  {id:'SC-3',name:'Small Cell Lido S.', x:.74,y:.80,type:'micro'},
+  {id:'MC-A',name:'Macro V.Vespucci',   x:.30,y:.28,type:'macro'},
+  {id:'MC-B',name:'Macro Stazione FS',  x:.20,y:.65,type:'macro'}
+];
+let lB=CELLS.map(()=>SCENARIO.initialLoadMin+(rnd()*(SCENARIO.initialLoadMax-SCENARIO.initialLoadMin)));
+let lG=lB.slice(),tB=lB.slice(),tG=lB.slice();
+const canvasBad=document.getElementById('map-bad'),canvasGood=document.getElementById('map-good');
+let ctxBad=null,ctxGood=null,T=0,aT=0,paused=false,lastTS=null;
+let sDone={},logLines=[];
+const PS=SCENARIO.PS;
+
+function fitCanvas(canvas,wid){
+  const w=document.getElementById(wid);if(!w)return null;
+  const pw=w.clientWidth,ph=w.clientHeight;if(pw<10||ph<10)return null;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(pw*dpr);canvas.height=Math.round(ph*dpr);
+  canvas.style.width=pw+'px';canvas.style.height=ph+'px';
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+function initSim(){
+  setTimeout(()=>{ctxBad=fitCanvas(canvasBad,'cw-bad')||ctxBad;ctxGood=fitCanvas(canvasGood,'cw-good')||ctxGood;},80);
+  setTimeout(()=>{if(!ctxBad||canvasBad.width<10){ctxBad=fitCanvas(canvasBad,'cw-bad')||ctxBad;ctxGood=fitCanvas(canvasGood,'cw-good')||ctxGood;}},450);
+}
+window.addEventListener('resize',()=>{if(cur===7){ctxBad=fitCanvas(canvasBad,'cw-bad')||ctxBad;ctxGood=fitCanvas(canvasGood,'cw-good')||ctxGood;}});
+
+function col(v){
+  if(v<45)return{h:'#00e5a0',r:0,g:229,b:160};
+  if(v<70)return{h:'#ffb700',r:255,g:183,b:0};
+  if(v<85)return{h:'#ff7733',r:255,g:119,b:51};
+  return{h:'#ff3355',r:255,g:51,b:85};
+}
+function drawMap(ctx,loads,isGood){
+  if(!ctx)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=ctx.canvas.width/dpr,H=ctx.canvas.height/dpr;
+  if(W<10||H<10)return;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#05070e';ctx.fillRect(0,0,W,H);
+  /* zone colorate */
+  ctx.fillStyle='rgba(0,50,100,0.13)';ctx.beginPath();ctx.moveTo(W*.88,0);ctx.lineTo(W,0);ctx.lineTo(W,H);ctx.lineTo(W*.78,H);ctx.fill();
+  ctx.fillStyle='rgba(201,168,76,0.05)';ctx.beginPath();ctx.moveTo(W*.68,0);ctx.lineTo(W*.88,0);ctx.lineTo(W*.78,H);ctx.lineTo(W*.58,H);ctx.fill();
+  ctx.font='9px JetBrains Mono';ctx.fillStyle='rgba(201,168,76,.35)';ctx.textAlign='left';ctx.fillText('SPIAGGIA',W*.73,H*.1);
+  ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(W*.53,0);ctx.lineTo(W*.43,H);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillText('LUNGOMARE',W*.46,H*.85);
+  ctx.fillStyle='rgba(255,255,255,.02)';ctx.fillRect(0,0,W*.38,H);
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillText('AREA RES.',W*.04,H*.5);
+  /* frecce handover */
+  if(isGood&&gp(aT)>=4){
+    const a=Math.min((aT-PS[4])/5,.6);
+    if(a>0){
+      for(let i=0;i<3;i++)for(let j=3;j<5;j++){
+        ctx.beginPath();ctx.moveTo(CELLS[i].x*W,CELLS[i].y*H);ctx.lineTo(CELLS[j].x*W,CELLS[j].y*H);
+        ctx.strokeStyle=`rgba(0,229,160,${a*.3})`;ctx.lineWidth=1.5;ctx.setLineDash([4,6]);ctx.stroke();
+        const p=(T*1.5+i*.5+j)%1;
+        ctx.beginPath();ctx.arc(CELLS[i].x*W+(CELLS[j].x*W-CELLS[i].x*W)*p,CELLS[i].y*H+(CELLS[j].y*H-CELLS[i].y*H)*p,2,0,Math.PI*2);
+        ctx.fillStyle=`rgba(0,229,160,${Math.sin(p*Math.PI)})`;ctx.fill();
+      }
+      ctx.setLineDash([]);
+    }
+  }
+  /* celle */
+  CELLS.forEach((cell,i)=>{
+    const cx=cell.x*W,cy=cell.y*H,v=loads[i],c=col(v);
+    const br=Math.max(4,cell.type==='macro'?W*.17:W*.10);
+    const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,br);
+    gr.addColorStop(0,`rgba(${c.r},${c.g},${c.b},.15)`);gr.addColorStop(1,`rgba(${c.r},${c.g},${c.b},0)`);
+    ctx.beginPath();ctx.arc(cx,cy,br,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();
+    if(v>85){const pr=Math.max(1,(cell.type==='macro'?18:12)+3*Math.sin(T*5+i));ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.strokeStyle=`rgba(${c.r},${c.g},${c.b},.3)`;ctx.lineWidth=1.5;ctx.stroke();}
+    ctx.shadowColor=c.h;ctx.shadowBlur=v>70?10:0;
+    ctx.beginPath();
+    if(cell.type==='macro')ctx.rect(cx-5,cy-5,10,10);else ctx.arc(cx,cy,5,0,Math.PI*2);
+    ctx.fillStyle='#05070e';ctx.fill();ctx.strokeStyle=c.h;ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;
+    ctx.font='bold 8px JetBrains Mono';ctx.fillStyle='rgba(255,255,255,.55)';ctx.textAlign='center';ctx.fillText(cell.id,cx,cy-14);
+    ctx.font='bold 11px JetBrains Mono';ctx.fillStyle=c.h;ctx.fillText(Math.round(v)+'%',cx,cy+20);ctx.textAlign='left';
+  });
+}
+
+function gp(t){let p=0;for(let i=0;i<PS.length;i++)if(t>=PS[i])p=i;return p;}
+function lerp(a,b,t){return a+(b-a)*Math.min(Math.max(t,0),1);}
+
+const PM=[
+  'Sistema attivo — monitoraggio Rimini Sud · Notte Bianca Ferragosto',
+  'Segnali locali: KPI RAN trend crescente · LSTM in analisi',
+  'LSTM: Saturazione Small Cells spiaggia prevista tra 15 min',
+  '⚠ Saturazione fisica Small Cells (96%) · Interferenze rilevate',
+  'DQN: Modifica CIO → Handover su Macro-celle · SHAP: meteo+34% cal+28%',
+  '✓ Carico bilanciato · Zero outage · Green RAN attiva',
+];
+
+function updLoads(dt){
+  const p=gp(aT);
+  CELLS.forEach((cell,i)=>{
+    if(p<=1){tB[i]=SCENARIO.initialLoadMax+rnd()*5;tG[i]=tB[i];}
+    if(p===2){const pr=Math.min((aT-PS[2])/8,1);if(cell.type==='micro'){tB[i]=25+pr*55;tG[i]=tB[i];}if(cell.type==='macro'){tB[i]=20+pr*10;tG[i]=tB[i];}}
+    if(p===3){if(cell.type==='micro'){tB[i]=SCENARIO.microSaturation+rnd()*4;tG[i]=tB[i];}if(cell.type==='macro'){tB[i]=SCENARIO.macroBaseline+rnd()*4;tG[i]=tB[i];}}
+    if(p===4){const pr3=Math.min((aT-PS[4])/10,1);if(cell.type==='micro'){tB[i]=SCENARIO.microSaturation+1+rnd()*2;tG[i]=lerp(tG[i],SCENARIO.microAfterMLB+rnd()*4,pr3);}if(cell.type==='macro'){tB[i]=SCENARIO.macroBaseline+rnd()*3;tG[i]=lerp(tG[i],SCENARIO.macroAfterMLB+rnd()*4,pr3);}}
+    if(p===5){if(cell.type==='micro'){tB[i]=SCENARIO.microSaturation;tG[i]=SCENARIO.microAfterMLB;}if(cell.type==='macro'){tB[i]=SCENARIO.macroBaseline;tG[i]=SCENARIO.macroAfterMLB;}}
+    lB[i]=lerp(lB[i],tB[i],dt*1.2);lG[i]=lerp(lG[i],tG[i],dt*1.2);
+  });
+}
+
+function actSig(id,v,p){
+  if(sDone[id])return;sDone[id]=true;
+  const bl=document.getElementById('sig-'+id);if(bl)bl.classList.add('active');
+  const sv=document.getElementById('sv-'+id);if(sv)sv.textContent=v;
+  const sb=document.getElementById('sb-'+id);if(sb)sb.style.width=p+'%';
+}
+
+function addLog(msg,cls){
+  if(logLines.includes(msg))return;logLines.push(msg);
+  const c=document.getElementById('tl-wrap');if(!c)return;
+  const t=document.getElementById('phase-time');
+  const d=document.createElement('div');d.className='tl-row';
+  d.innerHTML=`<span class="tl-time">${t?t.textContent:'—'}</span><span class="tl-msg ${cls||''}">${msg}</span>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+
+function updHUD(){
+  const p=gp(aT);
+  const tot=PS[PS.length-1];
+  const m=Math.floor(aT/tot*300),h=21+Math.floor(m/60),mn=m%60;
+  const ts=String(h).padStart(2,'0')+':'+String(mn).padStart(2,'0');
+  const clk=document.getElementById('clock-display');if(clk)clk.textContent='SAB 15/08 · '+ts;
+  const pt=document.getElementById('phase-time');if(pt)pt.textContent=ts;
+  const pm=document.getElementById('phase-text');if(pm)pm.textContent=PM[p];
+  const pf=document.getElementById('phase-progress-fill');if(pf)pf.style.width=Math.min(aT/tot*100,100)+'%';
+
+  if(p>=1){actSig('meteo','🌡 28°C · Soleggiato · Weekend',90);}
+  if(p>=1){actSig('a14','📶 Trend +12%/15min · SC in aumento',80);}
+  if(p>=1){actSig('cal','Ferragosto · Notte Bianca',95);}
+  if(p>=2){actSig('kpi','SC-1,2,3 → saturazione imminente',95);}
+
+  const as=document.getElementById('agent-state');
+  if(as){if(p<=1){as.textContent='IN ATTESA';as.className='as-state';}else if(p<=3){as.textContent='◈ ANALISI LSTM';as.className='as-state computing';}else{as.textContent='✓ MLB ATTIVO';as.className='as-state acting';}}
+
+  const tb=document.getElementById('badge-status');
+  if(tb){if(p<=2){tb.textContent='⚠ EVENTO LOCALE';tb.className='tb-badge warn';}else if(p===3){tb.textContent='⚠ SOGLIA CRITICA';tb.className='tb-badge warn';}else{tb.textContent='✓ AGENTE OPERATIVO';tb.className='tb-badge ok';}}
+
+  const bg=document.getElementById('badge-good');if(bg&&p>=4)bg.textContent='HANDOVER MACRO-CELLE';
+
+  if(p>=3){
+    let cB=0,cG=0;
+    lB.forEach((v,i)=>{if(CELLS[i].type==='micro'&&v>90)cB++;});
+    lG.forEach((v,i)=>{if(CELLS[i].type==='micro'&&v>90)cG++;});
+    const e2b=document.getElementById('kpi-usr-bad');if(e2b){e2b.textContent='1.650';e2b.className='mc-val bad';}
+    if(p>=4){
+      const e2g=document.getElementById('kpi-usr-good');if(e2g){e2g.textContent=cG===0?'0':Math.round(cG*(1650/3))+'';e2g.className='mc-val good';}
+      const d2=document.getElementById('kpi-usr-delta');if(d2)d2.textContent='▼ 100% connessi · RTT −46%';
+      const sp=Math.min((aT-PS[4])/10,1);
+      const eb=document.getElementById('kpi-esg-good');if(eb)eb.textContent=Math.floor(sp*SCENARIO.energySavedKWh)+' kWh';
+      const ed=document.getElementById('kpi-esg-delta');if(ed)ed.textContent='▼ Riduzione CO₂ (−18%)';
+      const ob=document.getElementById('kpi-opex-good');if(ob)ob.textContent='+'+Math.floor(sp*SCENARIO.opexSavedEur)+' €';
+      const od=document.getElementById('kpi-opex-delta');if(od)od.textContent='▲ ROI positivo immediato';
+    }
+  }
+
+  if(p>=2)addLog('Picco traffico SC-1, SC-2 rilevato','y');
+  if(p>=3){addLog('⚠ Drop pacchetti >15% · rischio disconnessione','r');addLog('🛡 Traffico emergenze e POS: priorità garantita','g');}
+  if(p>=4){addLog('✓ Handover MC-A, MC-B attivato via xApp','g');addLog('✓ SHAP: meteo +34% · Ferragosto +28% · trend +22%','g');}
+  if(p>=5)addLog('✓ QoS garantito · Zero outage · Green RAN attiva','g');
+}
+
+function simLoop(ts){
+  requestAnimationFrame(simLoop);
+  if(!lastTS)lastTS=ts;
+  const dt=Math.min((ts-lastTS)/1000,.1);lastTS=ts;T=ts/1000;
+  if(paused||cur!==7)return;
+  if(canvasBad.width<10)ctxBad=fitCanvas(canvasBad,'cw-bad')||ctxBad;
+  if(canvasGood.width<10)ctxGood=fitCanvas(canvasGood,'cw-good')||ctxGood;
+  aT=Math.min(aT+dt*.65,PS[PS.length-1]+2);
+  updLoads(dt);updHUD();
+  drawMap(ctxBad,lB,false);drawMap(ctxGood,lG,true);
+}
+requestAnimationFrame(simLoop);
+
+function togglePause(){paused=!paused;const b=document.getElementById('btn-pause');if(b)b.textContent=paused?'▶ RIPRENDI':'⏸ PAUSA';}
+function restartSim(){
+  aT=0;paused=false;sDone={};logLines=[];
+  const b=document.getElementById('btn-pause');if(b)b.textContent='⏸ PAUSA';
+  const tl=document.getElementById('tl-wrap');if(tl)tl.innerHTML='';
+  ['meteo','a14','cal','kpi'].forEach(id=>{
+    const bl=document.getElementById('sig-'+id);if(bl)bl.classList.remove('active');
+    const vv=document.getElementById('sv-'+id);if(vv)vv.textContent='In attesa...';
+    const ff=document.getElementById('sb-'+id);if(ff)ff.style.width='0%';
+  });
+  ['kpi-usr-bad','kpi-usr-good','kpi-esg-good','kpi-opex-good'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='—';el.className=id.includes('bad')?'mc-val bad':'mc-val good';}});
+  ['kpi-usr-delta','kpi-esg-delta','kpi-opex-delta'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='';});
+  const bg=document.getElementById('badge-good');if(bg){bg.textContent='IN ATTESA';bg.className='ph-badge green';}
+  lB=CELLS.map(()=>SCENARIO.initialLoadMin+(rnd()*(SCENARIO.initialLoadMax-SCENARIO.initialLoadMin)));lG=lB.slice();tB=lB.slice();tG=lB.slice();
+}
+
+/* ══ S8 RISULTATI ══ */
+let resultsShown=false;
+function showResults(){
+  if(resultsShown)return;resultsShown=true;
+  ['rc1','rc2','rc3','rc4'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el){el.classList.add('show');sfxClick();}},200+i*160));
+  setTimeout(()=>{
+    animCount('cnt1',280,280,800,'#ff4444');
+    animCount('cnt2',280,16,1800,'#ff4444',v=>{const pct=(280-v)/(280-16);return`rgb(${Math.round(255*(1-pct))},${Math.min(255,Math.round(255*pct))},${pct>.8?170:0})`;});
+    animCount('cnt5',0,1650,1800,'#00ffaa');
+    animCount('cnt6',0,1420,1800,'#00ffaa');
+    sfxResolve();
+  },700);
+}
+function animCount(id,from,to,dur,startColor,colorFn){
+  const el=document.getElementById(id);if(!el)return;
+  let start=null;const range=to-from;
+  function step(ts){
+    if(!start)start=ts;const prog=Math.min((ts-start)/dur,1);const ease=1-Math.pow(1-prog,3);
+    const val=Math.round(from+range*ease);el.textContent=val.toLocaleString('it-IT');
+    el.style.color=colorFn?colorFn(val):startColor;
+    if(prog<1)requestAnimationFrame(step);else{el.textContent=to.toLocaleString('it-IT');if(colorFn)el.style.color=colorFn(to);}
+  }
+  requestAnimationFrame(step);
+}
+
+/* ══ S10 BOX 4.6 ══ */
+function animateBoxes46(){
+  ['box46a','box46b','box46c'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el){el.style.opacity='1';el.style.transform='translateY(0)';}
+  });
+}
+
+goTo(0,true);
+</script>
+
+</body>
+</html>
